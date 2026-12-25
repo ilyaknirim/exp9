@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Робот-художник: 7 шагов от линии до картины</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f0fa;
+            color: #1e1a2b;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            line-height: 1.6;
+        }
+        h1 {
+            background: #4a148c;
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 8px 0 #2a0050;
+            font-weight: 700;
+            border-left: 12px solid #ff80ab;
+            text-align: center;
+        }
+        h2 {
+            background: #6a1b9a;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            margin-top: 45px;
+            font-weight: 500;
+            border-bottom: 4px solid #ff80ab;
+            display: inline-block;
+        }
+        h3 {
+            color: #4a148c;
+            font-weight: 600;
+            border-left: 6px solid #ff80ab;
+            padding-left: 18px;
+            margin: 30px 0 20px;
+        }
+        .exp {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 8px 24px rgba(74,20,140,0.08);
+            border: 1px solid #e1bee7;
+        }
+        .scheme-box {
+            background: #f3e5f5;
+            border: 2px solid #ce93d8;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #4a148c;
+            border-left: 8px solid #4a148c;
+        }
+        .code-block {
+            background: #1e1a2b;
+            color: #f3e5f5;
+            padding: 22px;
+            border-radius: 14px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: left;
+            margin: 25px 0;
+            border-left: 8px solid #ff80ab;
+        }
+        .fact {
+            background: #f3e5f5;
+            border-left: 8px solid #4a148c;
+            border-radius: 12px;
+            padding: 18px 25px;
+            margin: 20px 0;
+            font-size: 1.05em;
+        }
+        .warning {
+            background: #fff3e0;
+            border-left: 8px solid #ef6c00;
+            border-radius: 12px;
+            padding: 18px 25px;
+            margin: 20px 0;
+        }
+        .pin-reference {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            background: #4a148c;
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin: 30px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+        }
+        td, th {
+            border: 1px solid #e1bee7;
+            padding: 14px;
+            text-align: left;
+        }
+        th {
+            background: #6a1b9a;
+            color: white;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-left: 6px solid #ff80ab;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(74,20,140,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎨 РОБОТ-ХУДОЖНИК · 7 ШАГОВ ОТ ЛИНИИ ДО КАРТИНЫ</h1>
+
+<p style="font-size: 1.3em; background: white; padding: 20px; border-radius: 12px; border-left: 12px solid #ff80ab;">
+    Робот-художник — это манипулятор, который держит маркер. Два сервопривода водят маркер по бумаге (X и Y), третий поднимает и опускает его (Z). Робот рисует линии, квадраты, круги и спирали. А ещё — это лучший способ понять координаты, интерполяцию и параметрические уравнения: каждая линия — это последовательность точек (x, y), которую нужно перевести в углы серво.
+</p>
+
+<!-- ============== ЧТО ПОНАДОБИТСЯ ============== -->
+<h2>🧰 Что понадобится</h2>
+<div class="exp">
+    <table>
+        <tr><th>Компонент</th><th>Зачем</th><th>Примечание</th></tr>
+        <tr><td>🦾 3 × сервопривода SG90</td><td>X, Y, Z (подъём маркера)</td><td>Или 2 серво + соленоид</td></tr>
+        <tr><td>🖊️ Маркер / ручка</td><td>Рисует</td><td>Лучше тонкий, с жёстким стержнем</td></tr>
+        <tr><td>📐 Кронштейны</td><td>Держат серво и маркер</td><td>Из набора или 3D-печать</td></tr>
+        <tr><td>📄 Бумага</td><td>Холст</td><td>Формат A4 или A3</td></tr>
+        <tr><td>🧠 Arduino Uno / Nano</td><td>Мозг</td><td>Nano компактнее</td></tr>
+        <tr><td>🔋 Питание 5 В / 2 А</td><td>Питание серво</td><td><strong>Отдельно от Arduino!</strong></td></tr>
+        <tr><td>📏 Линейка и карандаш</td><td>Разметка поля</td><td>Чтобы знать, где бумага</td></tr>
+        <tr><td>🔘 Кнопка</td><td>«Начать рисунок»</td><td>Опционально</td></tr>
+    </table>
+</div>
+
+<!-- ============== СХЕМА ПОДКЛЮЧЕНИЯ ============== -->
+<div class="pin-reference">
+    <div style="grid-column: 1/-1; margin-bottom: 15px; text-align: center;">
+        <span style="background: #ff80ab; color: #4a148c; padding: 12px 30px; border-radius: 40px; font-weight: 700; font-size: 1.2em;">🔌 БАЗОВОЕ ПОДКЛЮЧЕНИЕ</span>
+    </div>
+    <div><span style="background: #d32f2f; color: white; padding: 5px 12px; border-radius: 20px;">Серво X</span> → D3 (сигнал)</div>
+    <div><span style="background: #d32f2f; color: white; padding: 5px 12px; border-radius: 20px;">Серво Y</span> → D5 (сигнал)</div>
+    <div><span style="background: #d32f2f; color: white; padding: 5px 12px; border-radius: 20px;">Серво Z (маркер)</span> → D6 (сигнал)</div>
+    <div><span style="background: #2e7d32; color: white; padding: 5px 12px; border-radius: 20px;">Питание серво</span> → 5 В / 2 А (отдельный БП)</div>
+    <div><span style="background: #ffb300; color: black; padding: 5px 12px; border-radius: 20px;">GND</span> → общий с Arduino</div>
+    <div><span style="background: #1565c0; color: white; padding: 5px 12px; border-radius: 20px;">Кнопка «старт»</span> → D2 → GND (INPUT_PULLUP)</div>
+    <div style="grid-column: 1/-1; margin-top: 20px; background: #1e1a2b; padding: 20px; border-radius: 12px;">
+        <strong>⚠️ ВАЖНО:</strong> Серво — «прожорливые». Три SG90 при движении едят до 1 А. Питание от USB Arduino не хватит — будет дёргаться и перезагружаться. Нужен отдельный блок питания 5 В / 2 А. Земли (GND) обязательно соединить!
+    </div>
+</div>
+
+<!-- ============== ЭТАП 1 ============== -->
+<h2>📌 ЭТАП 1 · ОДИН СЕРВО — ПОНЯТЬ УГОЛ</h2>
+<div class="exp">
+    <h3>🔧 0…180° · Плавно · Первый мазок</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> учимся крутить один серво<br>
+        <p style="margin-top: 15px;">Сервопривод — это мотор с «памятью». Ему говоришь угол (0–180°), и он поворачивается именно туда. В роботе-художнике серво — это ось X или Y. Один серво двигает маркер влево-вправо, второй — вперёд-назад.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 1: Один серво — плавно крутим
+// Проверяем, что серво работает и слушается
+
+#include &lt;Servo.h&gt;
+
+Servo myServo;
+
+void setup() {
+  myServo.attach(3);   // сигнальный пин
+}
+
+void loop() {
+  // Плавно от 0° до 180°
+  for (int angle = 0; angle &lt;= 180; angle += 1) {
+    myServo.write(angle);
+    delay(15);
+  }
+
+  // Плавно обратно
+  for (int angle = 180; angle &gt;= 0; angle -= 1) {
+    myServo.write(angle);
+    delay(15);
+  }
+}
+    </div>
+
+    <div class="fact">
+        🔬 <strong>КАК ЭТО РАБОТАЕТ:</strong> Внутри серво — мотор, редуктор и потенциометр (датчик угла). Контроллер сравнивает текущий угол с заданным и крутит мотор, пока они не совпадут. Поэтому серво «знает», где он стоит, — в отличие от обычного мотора.
+    </div>
+
+    <div class="fact">
+        ⚠️ <strong>ЕСЛИ СЕРВО ДЁРГАЕТСЯ:</strong> Питание слабое. От USB Arduino серво может не тянуть. Подключи отдельный источник 5 В / 2 А. Ещё проверь: сигнальный провод — на пин, красный — на +5 В, коричневый/чёрный — на GND.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 2 ============== -->
+<h2>📌 ЭТАП 2 · ДВА СЕРВО — КООРДИНАТЫ X И Y</h2>
+<div class="exp">
+    <h3>🔧 Ось X · Ось Y · Поле для рисования</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> собираем «плоттер» из двух серво<br>
+        <p style="margin-top: 15px;">Один серво двигает маркер влево-вправо (X), второй — вперёд-назад (Y). Вместе они позволяют нарисовать точку в любом месте бумаги. Координаты (x, y) — это просто два угла: <code>servoX.write(x)</code> и <code>servoY.write(y)</code>.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 2: Два серво — X и Y
+// Двигаем маркер по бумаге в разные точки
+
+#include &lt;Servo.h&gt;
+
+Servo servoX;
+Servo servoY;
+
+void setup() {
+  servoX.attach(3);
+  servoY.attach(5);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Точка (90, 90) — центр
+  moveTo(90, 90);
+  delay(1000);
+
+  // Точка (30, 30) — левый верхний угол
+  moveTo(30, 30);
+  delay(1000);
+
+  // Точка (150, 150) — правый нижний
+  moveTo(150, 150);
+  delay(1000);
+
+  // Точка (30, 150) — левый нижний
+  moveTo(30, 150);
+  delay(1000);
+
+  // Точка (150, 30) — правый верхний
+  moveTo(150, 30);
+  delay(1000);
+}
+
+void moveTo(int x, int y) {
+  servoX.write(x);
+  servoY.write(y);
+  Serial.print("X=");
+  Serial.print(x);
+  Serial.print(" Y=");
+  Serial.println(y);
+}
+    </div>
+
+    <div class="fact">
+        📐 <strong>ЧТО ТАКОЕ КООРДИНАТЫ:</strong> Бумага — это поле 180×180 «шагов» (потому что серво 0–180°). Точка (90, 90) — центр. (30, 30) — левый верхний угол. (150, 150) — правый нижний. Это не сантиметры, а углы серво. Но для рисования этого достаточно: главное — чтобы маркер попадал в нужное место.
+    </div>
+
+    <div class="fact">
+        🎯 <strong>КАК ОТКАЛИБРОВАТЬ ПОЛЕ:</strong> Подключи серво, надень маркер, положи бумагу. Двигай серво вручную (через код) и смотри, где маркер касается бумаги. Запиши углы для четырёх углов листа. Это и есть твоё «поле для рисования». Дальше рисуй только в этих пределах.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 3 ============== -->
+<h2>📌 ЭТАП 3 · МАРКЕР — ПОДНЯТЬ И ОПУСТИТЬ (Z)</h2>
+<div class="exp">
+    <h3>🔧 Третий серво · Касание бумаги · «Поднять/опустить»</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> добавляем ось Z<br>
+        <p style="margin-top: 15px;">Чтобы рисовать линии, маркер должен то касаться бумаги, то подниматься. Для этого — третий серво. Угол 0° — маркер поднят (не рисует), 90° — маркер опущен (рисует). Это как «поднять ручку» и «опустить ручку».</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 3: Третий серво — подъём маркера
+// 0° = маркер поднят (не рисует)
+// 90° = маркер опущен (рисует)
+
+#include &lt;Servo.h&gt;
+
+Servo servoX, servoY, servoZ;
+
+#define PEN_UP    0
+#define PEN_DOWN  90
+
+void setup() {
+  servoX.attach(3);
+  servoY.attach(5);
+  servoZ.attach(6);
+  penUp();
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Подняли маркер, переехали, опустили — нарисовали точку
+  moveTo(90, 90);
+  penDown();
+  delay(500);
+  penUp();
+
+  // Ещё точка
+  moveTo(120, 120);
+  penDown();
+  delay(500);
+  penUp();
+
+  delay(2000);
+}
+
+void moveTo(int x, int y) {
+  servoX.write(x);
+  servoY.write(y);
+  delay(200);
+}
+
+void penUp() {
+  servoZ.write(PEN_UP);
+  delay(200);
+}
+
+void penDown() {
+  servoZ.write(PEN_DOWN);
+  delay(200);
+}
+    </div>
+
+    <div class="fact">
+        🖊️ <strong>ПОЧЕМУ 0° И 90°:</strong> Угол подъёма зависит от механики. В одной конструкции 0° — маркер вверху, в другой — 180°. Подбери так, чтобы маркер касался бумаги только в одном положении. Начни с 0° и 90°, потом подстрой.
+    </div>
+
+    <div class="fact">
+        ⚠️ <strong>НЕ ДАВИ СИЛЬНО:</strong> Если маркер опущен слишком низко, он будет царапать бумагу и застревать. Если слишком высоко — не будет рисовать. Подбери угол так, чтобы маркер лишь слегка касался листа. Лучше начать с «чуть выше» и постепенно опускать.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 4 ============== -->
+<h2>📌 ЭТАП 4 · ПЕРВАЯ ЛИНИЯ — ИНТЕРПОЛЯЦИЯ</h2>
+<div class="exp">
+    <h3>🔧 Две точки · Плавный переход · Без рывков</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> рисуем первую линию<br>
+        <p style="margin-top: 15px;">Линия — это много точек между двумя концами. Если просто написать <code>servoX.write(30); servoX.write(150);</code> — серво дёрнется, и линия будет кривой. Нужно плавно менять угол шаг за шагом — это интерполяция.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 4: Первая линия
+// Плавно двигаем маркер из точки A в точку B
+
+#include &lt;Servo.h&gt;
+
+Servo servoX, servoY, servoZ;
+
+#define PEN_UP    0
+#define PEN_DOWN  90
+
+void setup() {
+  servoX.attach(3);
+  servoY.attach(5);
+  servoZ.attach(6);
+  penUp();
+  delay(500);
+}
+
+void loop() {
+  // Линия из (30, 90) в (150, 90) — горизонтальная
+  moveTo(30, 90);
+  penDown();
+  drawLine(30, 90, 150, 90);
+  penUp();
+
+  delay(1000);
+
+  // Линия из (90, 30) в (90, 150) — вертикальная
+  moveTo(90, 30);
+  penDown();
+  drawLine(90, 30, 90, 150);
+  penUp();
+
+  delay(2000);
+}
+
+void moveTo(int x, int y) {
+  servoX.write(x);
+  servoY.write(y);
+  delay(200);
+}
+
+void penUp()   { servoZ.write(PEN_UP);   delay(200); }
+void penDown() { servoZ.write(PEN_DOWN); delay(200); }
+
+// Плавно рисует линию из (x1, y1) в (x2, y2)
+void drawLine(int x1, int y1, int x2, int y2) {
+  int steps = 50;   // количество шагов
+
+  for (int i = 0; i &lt;= steps; i++) {
+    float t = (float)i / steps;
+
+    int x = x1 + (x2 - x1) * t;
+    int y = y1 + (y2 - y1) * t;
+
+    servoX.write(x);
+    servoY.write(y);
+    delay(20);
+  }
+}
+    </div>
+
+    <div class="fact">
+        📐 <strong>ЧТО ТАКОЕ ИНТЕРПОЛЯЦИЯ:</strong> Это плавный переход из одной точки в другую. Если старт (30, 90), цель (150, 90), а шагов 50 — каждый шаг добавляет (150−30)/50 = 2.4° по X. Серво двигается плавно, маркер рисует ровную линию. Без интерполяции — дёрганье и кривая.
+    </div>
+
+    <div class="fact">
+        🎯 <strong>ПОЧЕМУ 50 ШАГОВ:</strong> Чем больше шагов — тем плавнее линия, но тем медленнее рисование. 50 шагов по 20 мс = 1 секунда на линию. Для учебного робота — оптимально. Для быстрого — 20 шагов по 10 мс. Для идеальной линии — 100 шагов по 15 мс.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 5 ============== -->
+<h2>📌 ЭТАП 5 · КВАДРАТ — ЧЕТЫРЕ ЛИНИИ</h2>
+<div class="exp">
+    <h3>🔧 Четыре угла · Замкнутый контур · «Поднять между линиями»</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> рисуем квадрат<br>
+        <p style="margin-top: 15px;">Квадрат — это четыре линии. Важно: между линиями маркер не поднимаем — иначе будут разрывы. Но в углах нужно чуть замедлиться, чтобы линия не «срезалась». И в конце — вернуться в начало.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 5: Квадрат
+// Четыре линии, замкнутый контур
+
+#include &lt;Servo.h&gt;
+
+Servo servoX, servoY, servoZ;
+
+#define PEN_UP    0
+#define PEN_DOWN  90
+
+void setup() {
+  servoX.attach(3);
+  servoY.attach(5);
+  servoZ.attach(6);
+  penUp();
+  delay(500);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("Рисуем квадрат...");
+
+  int x1 = 40, y1 = 40;
+  int x2 = 140, y2 = 40;
+  int x3 = 140, y3 = 140;
+  int x4 = 40,  y4 = 140;
+
+  // Подъехали к началу
+  moveTo(x1, y1);
+  penDown();
+
+  // Рисуем 4 стороны без подъёма маркера
+  drawLine(x1, y1, x2, y2);
+  drawLine(x2, y2, x3, y3);
+  drawLine(x3, y3, x4, y4);
+  drawLine(x4, y4, x1, y1);
+
+  penUp();
+  Serial.println("Готово!");
+
+  delay(5000);
+}
+
+void moveTo(int x, int y) {
+  servoX.write(x);
+  servoY.write(y);
+  delay(200);
+}
+
+void penUp()   { servoZ.write(PEN_UP);   delay(200); }
+void penDown() { servoZ.write(PEN_DOWN); delay(200); }
+
+void drawLine(int x1, int y1, int x2, int y2) {
+  int steps = 50;
+  for (int i = 0; i &lt;= steps; i++) {
+    float t = (float)i / steps;
+    int x = x1 + (x2 - x1) * t;
+    int y = y1 + (y2 - y1) * t;
+    servoX.write(x);
+    servoY.write(y);
+    delay(20);
+  }
+}
+    </div>
+
+    <div class="fact">
+        🟦 <strong>ПОЧЕМУ КВАДРАТ — ЭТО СЛОЖНО:</strong> Каждая сторона — линия, но между сторонами маркер не должен подниматься. Если поднять — получится четыре отдельные линии с разрывами. Если не поднять — маркер проедет по углу и «срежет» его. Поэтому в углах нужно чуть замедлиться (или добавить паузу 50 мс).
+    </div>
+
+    <div class="fact">
+        🎨 <strong>ЧТО МОЖНО ДОБАВИТЬ:</strong> Прямоугольник (разные стороны), треугольник (три линии), звезду (пять линий с пересечениями). Каждая фигура — это набор точек и линий. Попробуй нарисовать букву «П» или «Т» — это уже программа-художник.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 6 ============== -->
+<h2>📌 ЭТАП 6 · КРУГ — ПАРАМЕТРИЧЕСКОЕ УРАВНЕНИЕ</h2>
+<div class="exp">
+    <h3>🔧 sin() и cos() · Радиус · Замкнутая кривая</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> рисуем круг<br>
+        <p style="margin-top: 15px;">Круг нельзя нарисовать «линиями» — это кривая. Нужно параметрическое уравнение: <code>x = cx + r·cos(θ)</code>, <code>y = cy + r·sin(θ)</code>. Угол θ пробегает от 0 до 360°. Для каждого θ — точка на круге. Соединяем точки — получается круг.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 6: Круг
+// Параметрическое уравнение: x = cx + r*cos(θ), y = cy + r*sin(θ)
+
+#include &lt;Servo.h&gt;
+
+Servo servoX, servoY, servoZ;
+
+#define PEN_UP    0
+#define PEN_DOWN  90
+#define PI 3.14159265
+
+void setup() {
+  servoX.attach(3);
+  servoY.attach(5);
+  servoZ.attach(6);
+  penUp();
+  delay(500);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("Рисуем круг...");
+
+  drawCircle(90, 90, 40);   // центр (90, 90), радиус 40
+
+  penUp();
+  Serial.println("Готово!");
+  delay(5000);
+}
+
+void drawCircle(int cx, int cy, int r) {
+  int steps = 100;   // 100 точек на круг
+
+  // Подъехали к началу круга (θ = 0)
+  moveTo(cx + r, cy);
+  penDown();
+
+  // Рисуем круг: θ от 0 до 360°
+  for (int i = 0; i &lt;= steps; i++) {
+    float theta = (float)i / steps * 2 * PI;
+
+    int x = cx + r * cos(theta);
+    int y = cy + r * sin(theta);
+
+    servoX.write(x);
+    servoY.write(y);
+    delay(20);
+  }
+}
+
+void moveTo(int x, int y) {
+  servoX.write(x);
+  servoY.write(y);
+  delay(200);
+}
+
+void penUp()   { servoZ.write(PEN_UP);   delay(200); }
+void penDown() { servoZ.write(PEN_DOWN); delay(200); }
+    </div>
+
+    <div class="fact">
+        📐 <strong>ЧТО ТАКОЕ ПАРАМЕТРИЧЕСКОЕ УРАВНЕНИЕ:</strong> Круг — это множество точек, удалённых от центра на расстояние r. Если угол θ пробегает 0…360°, точка движется по кругу. <code>cos(θ)</code> даёт X, <code>sin(θ)</code> даёт Y. Это классика математики, которую ты теперь используешь в коде.
+    </div>
+
+    <div class="fact">
+        🎨 <strong>ПОЧЕМУ КРУГ ВЫГЛЯДИТ КРИВЫМ:</strong> Серво двигается по прямой (X и Y — независимые оси), но точки круга идут по дуге. Если шагов мало (10–20), круг будет угловатым. Если много (100–200) — гладким. Попробуй 20 шагов и 200 шагов — увидишь разницу.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 7 ============== -->
+<h2>📌 ЭТАП 7 · СПИРАЛЬ И КАРТИНА — ИТОГОВЫЙ ПРОЕКТ</h2>
+<div class="exp">
+    <h3>🔧 Спираль · Несколько фигур · «Картина»</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> рисуем спираль и «картину»<br>
+        <p style="margin-top: 15px;">Спираль — это круг, у которого радиус растёт с каждым оборотом. <code>r = r0 + k·θ</code>. А «картина» — это несколько фигур, нарисованных последовательно: круг, квадрат, спираль. Это итоговый проект: робот-художник рисует композицию.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 7: Спираль и картина
+// Спираль: радиус растёт с углом
+// Картина: несколько фигур подряд
+
+#include &lt;Servo.h&gt;
+
+Servo servoX, servoY, servoZ;
+
+#define PEN_UP    0
+#define PEN_DOWN  90
+#define PI 3.14159265
+
+void setup() {
+  servoX.attach(3);
+  servoY.attach(5);
+  servoZ.attach(6);
+  penUp();
+  delay(500);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("=== КАРТИНА ===");
+
+  // 1. Спираль
+  Serial.println("Спираль...");
+  drawSpiral(90, 90, 10, 40);
+  penUp();
+  delay(500);
+
+  // 2. Квадрат
+  Serial.println("Квадрат...");
+  drawSquare(40, 40, 100, 100);
+  penUp();
+  delay(500);
+
+  // 3. Круг
+  Serial.println("Круг...");
+  drawCircle(90, 90, 30);
+  penUp();
+
+  Serial.println("Картина готова!");
+  delay(10000);
+}
+
+// Спираль: r = r0 + k * theta
+void drawSpiral(int cx, int cy, int r0, int rMax) {
+  int steps = 300;
+
+  moveTo(cx, cy);
+  penDown();
+
+  for (int i = 0; i &lt;= steps; i++) {
+    float t = (float)i / steps;
+    float theta = t * 6 * PI;   // 3 оборота
+
+    int r = r0 + (rMax - r0) * t;
+    int x = cx + r * cos(theta);
+    int y = cy + r * sin(theta);
+
+    servoX.write(x);
+    servoY.write(y);
+    delay(15);
+  }
+}
+
+// Квадрат по координатам
+void drawSquare(int x1, int y1, int w, int h) {
+  int x2 = x1 + w;
+  int y2 = y1 + h;
+
+  moveTo(x1, y1);
+  penDown();
+
+  drawLine(x1, y1, x2, y1);
+  drawLine(x2, y1, x2, y2);
+  drawLine(x2, y2, x1, y2);
+  drawLine(x1, y2, x1, y1);
+}
+
+// Круг
+void drawCircle(int cx, int cy, int r) {
+  int steps = 100;
+  moveTo(cx + r, cy);
+  penDown();
+
+  for (int i = 0; i &lt;= steps; i++) {
+    float theta = (float)i / steps * 2 * PI;
+    int x = cx + r * cos(theta);
+    int y = cy + r * sin(theta);
+    servoX.write(x);
+    servoY.write(y);
+    delay(20);
+  }
+}
+
+// Линия
+void drawLine(int x1, int y1, int x2, int y2) {
+  int steps = 50;
+  for (int i = 0; i &lt;= steps; i++) {
+    float t = (float)i / steps;
+    int x = x1 + (x2 - x1) * t;
+    int y = y1 + (y2 - y1) * t;
+    servoX.write(x);
+    servoY.write(y);
+    delay(20);
+  }
+}
+
+void moveTo(int x, int y) {
+  servoX.write(x);
+  servoY.write(y);
+  delay(200);
+}
+
+void penUp()   { servoZ.write(PEN_UP);   delay(200); }
+void penDown() { servoZ.write(PEN_DOWN); delay(200); }
+    </div>
+
+    <div class="fact">
+        🌀 <strong>ЧТО ТАКОЕ СПИРАЛЬ:</strong> Это круг, у которого радиус растёт. <code>r = r0 + k·θ</code>. Если θ пробегает 3 оборота (6π), а радиус растёт от 10 до 40 — получается спираль. Тот же принцип — в спирали Архимеда, в пружинах, в галактиках. Математика вокруг нас!
+    </div>
+
+    <div class="fact">
+        🎨 <strong>ЧТО МОЖНО ДОБАВИТЬ:</strong>
+        <ul>
+            <li>Ромб, треугольник, звезду — параметрические фигуры</li>
+            <li>Буквы — набор линий по координатам</li>
+            <li>Случайные фигуры — <code>random()</code> выбирает тип</li>
+            <li>Несколько цветов — несколько маркеров (или смена цвета)</li>
+            <li>«Портрет» — рисование по точкам из массива</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============== ТАБЛИЦА КОМПОНЕНТОВ ============== -->
+<h2>📋 ШПАРГАЛКА: ЧТО КУДА</h2>
+<div class="exp">
+    <table>
+        <tr><th>Компонент</th><th>Куда подключать</th><th>Важно!</th></tr>
+        <tr><td>🦾 Серво X</td><td>D3 (сигнал)</td><td>Влево-вправо</td></tr>
+        <tr><td>🦾 Серво Y</td><td>D5 (сигнал)</td><td>Вперёд-назад</td></tr>
+        <tr><td>🦾 Серво Z</td><td>D6 (сигнал)</td><td>Подъём маркера</td></tr>
+        <tr><td>🖊️ Маркер</td><td>Крепится на Z</td><td>Тонкий стержень</td></tr>
+        <tr><td>🔋 Питание серво</td><td>5 В / 2 А</td><td><strong>Отдельно от Arduino!</strong></td></tr>
+        <tr><td>🔌 GND</td><td>Общий</td><td>Arduino + БП + серво</td></tr>
+        <tr><td>🔘 Кнопка «старт»</td><td>D2 → GND</td><td>INPUT_PULLUP</td></tr>
+        <tr><td>📄 Бумага</td><td>Под маркером</td><td>Формат A4 или A3</td></tr>
+    </table>
+</div>
+
+<!-- ============== 5 ФАКТОВ ============== -->
+<h2>🧠 5 ФАКТОВ О РОБОТАХ-ХУДОЖНИКАХ</h2>
+<div class="exp">
+    <div class="fact">1️⃣ <strong>Первый плоттер — 1953 год.</strong> CalComp Model 565 был первым коммерческим графопостроителем. Он рисовал линии по координатам — как наш робот, только на больших листах.</div>
+    <div class="fact">2️⃣ <strong>«Механический художник» — это плоттер.</strong> Плоттеры используют X и Y оси и подъём пера. Наш робот — мини-версия. Настоящие плоттеры рисуют со скоростью 1 м/с и точностью 0,1 мм.</div>
+    <div class="fact">3️⃣ <strong>Параметрические уравнения — везде.</strong> Круг, эллипс, спираль, кривые Безье — всё это <code>x(t)</code>, <code>y(t)</code>. Робот-художник — это визуализация математики.</div>
+    <div class="fact">4️⃣ <strong>Роботы-художники рисуют картины.</strong> Есть роботы, которые рисуют портреты, пейзажи и даже картины по фотографиям. Они используют камеры, алгоритмы и сервоприводы. Наш робот — первый шаг.</div>
+    <div class="fact">5️⃣ <strong>Рисование — это координаты.</strong> Любая картина — это набор линий и точек. Если ты можешь описать фигуру формулой — робот её нарисует. Это и есть программирование: превращение идей в инструкции.</div>
+</div>
+
+<!-- ============== ЗАДАЧИ ============== -->
+<h2>📌 ЗАДАНИЯ ДЛЯ ЮНЫХ ХУДОЖНИКОВ</h2>
+<div class="exp">
+    <div style="background: #f3e5f5; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+        <strong style="font-size: 1.2em;">🔹 Уровень 1 (для начинающих)</strong>
+        <ul style="margin-top: 12px;">
+            <li>Нарисуй одну линию из (30, 90) в (150, 90)</li>
+            <li>Нарисуй квадрат — четыре линии</li>
+            <li>Нарисуй круг — параметрическое уравнение</li>
+        </ul>
+    </div>
+
+    <div style="background: #fff3e0; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+        <strong style="font-size: 1.2em;">🔸 Уровень 2 (для смелых)</strong>
+        <ul style="margin-top: 12px;">
+            <li>Нарисуй спираль — радиус растёт с углом</li>
+            <li>Нарисуй букву «П» или «Т» — набор линий</li>
+            <li>Сделай «картину»: круг + квадрат + спираль</li>
+        </ul>
+    </div>
+
+    <div style="background: #c8e6c9; padding: 20px; border-radius: 12px;">
+        <strong style="font-size: 1.2em;">🔹 Уровень 3 (для будущих инженеров)</strong>
+        <ul style="margin-top: 12px;">
+            <li>Добавь кнопку «старт» — робот начинает рисовать по нажатию</li>
+            <li>Сделай «случайную картину» — <code>random()</code> выбирает фигуру</li>
+            <li>Нарисуй по точкам из массива — «портрет» или «звезду»</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============== ПРИМЕНЕНИЯ ============== -->
+<h2>🏭 ГДЕ ЭТО ВСТРЕЧАЕТСЯ В ЖИЗНИ</h2>
+<div class="exp">
+    <div class="grid">
+        <div class="card"><strong>📐 Плоттеры</strong><br>Рисуют чертежи, схемы, карты</div>
+        <div class="card"><strong>🖨️ 3D-принтеры</strong><br>Тот же принцип: X, Y, Z и «экструдер»</div>
+        <div class="card"><strong>🎨 Роботы-художники</strong><br>Рисуют портреты и картины по фото</div>
+        <div class="card"><strong>🏭 Гравировальные станки</strong><br>Рисуют на металле, дереве, стекле</div>
+        <div class="card"><strong>🎓 Образование</strong><br>Математика + программирование + механика</div>
+        <div class="card"><strong>🖌️ Calligraphy-роботы</strong><br>Пишут каллиграфические тексты</div>
+    </div>
+</div>
+
+<!-- ============== ЗАКЛЮЧЕНИЕ ============== -->
+<div style="background: linear-gradient(145deg, #4a148c, #2a0050); color: white; padding: 40px; border-radius: 16px; margin-top: 50px;">
+    <h2 style="background: none; color: #ff80ab; border: none; padding: 0; margin-top: 0; display: block;">📌 ВЫВОДЫ</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <div>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">Что вы освоили:</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 12px;">✓ Один серво: угол и плавность</li>
+                <li style="margin-bottom: 12px;">✓ Два серво: координаты X и Y</li>
+                <li style="margin-bottom: 12px;">✓ Третий серво: подъём маркера (Z)</li>
+                <li style="margin-bottom: 12px;">✓ Интерполяция: плавная линия</li>
+                <li style="margin-bottom: 12px;">✓ Квадрат: четыре линии</li>
+                <li style="margin-bottom: 12px;">✓ Круг: параметрическое уравнение</li>
+                <li style="margin-bottom: 12px;">✓ Спираль и «картина»</li>
+            </ul>
+        </div>
+        <div>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">Куда двигаться дальше:</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 12px;">➡ Кривые Безье и сложные фигуры</li>
+                <li style="margin-bottom: 12px;">➡ Рисование по точкам из массива</li>
+                <li style="margin-bottom: 12px;">➡ Несколько цветов (смена маркера)</li>
+                <li style="margin-bottom: 12px;">➡ 3D-принтер на той же механике</li>
+            </ul>
+        </div>
+    </div>
+   
+</div>
+
+</body>
+</html>
